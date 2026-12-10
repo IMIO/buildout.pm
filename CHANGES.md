@@ -1,5 +1,34 @@
 # Changelog
 
+## 4.2.36rc7 (2026-12-10)
+
+- Override Plone 4.3.20 pins of `requests` (2.18.4), `urllib3` (1.22), `idna` (2.6)
+  and `certifi` (2018.11.29) with the last versions supporting Python 2.7.
+- Removed duplicate pins of `zc.monitor` and `zc.ngi` in `versions.cfg`,
+  `zc.ngi` is now `2.1.0` (the duplicate `2.0.1` pin was the one used).
+- certifi 2021.10.8
+- collective.zamqp 0.16.2
+    - Fix issue where connection delay did not increment due to routing
+      configuration error causing disconnection whiles still configuring
+      exchanges, queues or bindings.
+    - Fix issue where a automatic reconnection caused extra connection to be
+      made, sometimes resulting in wrong delivery tags on consumed messages,
+      leading to precondition failed errors when acking those messages.
+- idna 2.8
+- imio.dataexchange.core 0.7.0
+    - Added Python 3 support, keeping Python 2 compatibility.
+    - Do not set anymore IncomingMail mail_type (0.6.1).
+    - Implement basic auth for requests (0.6.0).
+    - Make the dispatcher resilient to RabbitMQ restart (0.5.0).
+    - Improve logging for docker containers (0.5.0).
+    - Improve request messages to handle caching (0.4.0).
+    - Implement `Email` dispatcher (0.4.0).
+    - Add `error_count` attribute on `Request` object (0.3.1).
+    - Add the path to the request message (0.3.0).
+    - Handle missing client for publishers and add a reconnect feature (0.2.1).
+- requests 2.27.1
+- urllib3 1.26.20
+
 ## 4.2.36rc7 (2026-12-08)
 
 - Use branch `1.x` for `collective.dms.scanbehavior` and `collective.js.tooltipster` in `sources.cfg`.
