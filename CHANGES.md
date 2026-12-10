@@ -6,6 +6,70 @@
   and `certifi` (2018.11.29) with the last versions supporting Python 2.7.
 - Removed duplicate pins of `zc.monitor` and `zc.ngi` in `versions.cfg`,
   `zc.ngi` is now `2.1.0` (the duplicate `2.0.1` pin was the one used).
+- Products.PloneMeeting 4.2.29rc21
+    - Annexes used as template (`ConfigurablePODTemplate.template_annex_type`) may render
+      XHTML with the appy `xhtml` function, for example `do cell from+ xhtml(decision)`,
+      only texts marked as XHTML with `xhtml` in `template_annex_data_expr`
+      (`python: {'decision': xhtml(item.getDecision())}`) without options, another text
+      could hold an `<img>` importing a file or URL of the server.  A text is rendered,
+      one paragraph by line, with the appy `text` function, for example
+      `do cell from+ text(address)`, without options as appy does not escape them,
+      see `documentgenerator.annex_template`.
+      `template_annex_data_expr` also receives `view`, the document generation helper
+      view with its `print_...` methods like in POD templates, it is evaluated trusted
+      as it is edited with the POD template file whose statements are not restricted either.
+    - The faceted filter `Annex types` (`c33`) term titles are shorter: item annex types
+      are not prefixed with the annexes group title anymore and item decision annex types
+      are prefixed with `After decision`, see `ItemAnnexTypesVocabulary._annexes_group_prefix`.
+    - Content anonymized for some power observers using `MeetingConfig.cssTransforms`
+      (action `replace`) is no more found by these power observers when searching.
+      Words of anonymized content of items and meetings are indexed prefixed by
+      `ANONYMIZED_TEXT_PREFIX` (`__anonymized_text_prefix_`) in the `SearchableText`
+      and `Description` indexes: while indexing (`utils.anonymized_text_indexing`),
+      `TransformTool.convertTo` is monkeypatched (`monkey.py`) to prefix these words
+      when HTML is converted to `text/plain`, without using the transforms cache.
+      For meetings, this is done by the `collective.dexteritytextindexer` rich text
+      field converter `content.meeting.MeetingRichTextIndexFieldConverter`.
+      `ZCTextIndex._apply_index` is monkeypatched (`monkey.py`): a query containing
+      a term beginning with `_` returns nothing for anybody (`utils.has_underscore_term`)
+      so prefixed words can never be searched, and queries of users that may see
+      anonymized content (`utils.may_see_anonymized_text`) are completed so every word
+      also matches its prefixed version (`utils.anonymized_text_query`), this works for
+      every way to search (dashboards, Plone search, REST API, ...).  When the query is
+      restricted to some MeetingConfigs (`getConfigId` or `portal_type` index), only
+      these MeetingConfigs are taken into account.
+      When anonymized CSS classes change in `MeetingConfig.cssTransforms`, text indexes
+      of items (items, item templates and recurring items) and meetings of the
+      MeetingConfig are reindexed immediately by the `MeetingConfig.setCssTransforms`
+      mutator, a warning about this was added to the field description.
+      Added upgrade step to 4217.5 to reindex text indexes of items and meetings of
+      MeetingConfigs anonymizing content.  Requires `imio.pm.locales` with completed
+      `css_transforms_descr` translation.  See #DLIBBDC-4243.
+    - Content replacing anonymized content (`MeetingConfig.cssTransforms` action `replace`)
+      using the `pm-anonymized` CSS class is hidden in the black box and displayed when
+      hovering it, the cursor is a `help` cursor.
+    - Completed `testToolPloneMeeting.test_pm_Get_plone_groups_for_user` to check that groups
+      computed while the user is anonymous are not cached as the groups of a real user
+      (searches and portlets missing for a user until the cache was invalidated).
+      Requires `imio.helpers` 1.3.21+.
+    - Registered the `imio.esign` `esign-acroform-errors` viewlet on items and meetings
+      to display the signature and seal tags errors of their annexes in a draft esign session
+      (`esign.viewlets.PMAcroformErrorsViewlet`, only displayed to users able to see the
+      `esign-item-session-info` viewlet).
+      When a session can not be sent because of these errors, files are located by the
+      reference and meeting date of their item or by the date of their meeting
+      (`PMExternalSessionCreateView.get_container_title`).
+    - In the `esign-acroform-errors` viewlet, a file in error links to the annexes tab
+      (`@@categorized-annexes`) of its item or meeting instead of the annex view,
+      with an anchor (`imio.annex` `utils.get_annex_anchor`) that highlights the annex,
+      see `PMAcroformErrorsViewlet.file_url`.
+    - Removed the `used_pod_template_id` field from the `annex` and `annexDecision` types
+      (upgrade step to 4218.1),
+      an annex generated from a POD template (stored as annex) stores the POD template UID
+      in the `conv_from_uid` attribute (like `collective.documentgenerator` `convert_and_save_file` does)
+      so `imio.esign` does not check the acroform tags of generated annexes.
+      Use `utils.is_generated_annex` that still manages `used_pod_template_id` of existing annexes,
+      only when `conv_from_uid` is not set as an annex used as template keeps it.
 - certifi 2021.10.8
 - collective.zamqp 0.16.2
     - Fix issue where connection delay did not increment due to routing
@@ -26,6 +90,39 @@
     - Add `error_count` attribute on `Request` object (0.3.1).
     - Add the path to the request message (0.3.0).
     - Handle missing client for publishers and add a reconnect feature (0.2.1).
+- imio.esign 1.1.2
+    - In `utils.add_files_to_session`, reuse the session used for the previous file
+      if it is still a draft that may receive the file instead of calling
+      `utils.discriminate_sessions` (that walks every sessions) for every file,
+      sessions are discriminated again when the session is full.
+      Added `utils.session_may_receive` to check the session limits without
+      changing the session, the session is marked `draft_full`
+      by `utils.add_files_to_session` once a file makes it reach the limits and by
+      `utils.discriminate_sessions` when it can not receive the files.
+    - Added parameter `annex` to `utils.get_filesize` so the annex is not looked up
+      again when it is already available, used by `utils.add_files_to_session` that
+      was getting every annex twice from the catalog.
+    - In `utils.add_files_to_session`, a file that is not found is skipped (and logged)
+      instead of failing with an `AttributeError` (and possibly creating an empty session).
+- imio.helpers 1.3.21
+    - `cache.get_plone_groups_for_user`: groups are computed for the user id of the cachekey
+      (`user`, `user_id` or `REQUEST["AUTHENTICATED_USER"]`) and no more for the user of the
+      security manager.  When it was anonymous or another user (`api.env.adopt_user`),
+      `[]` or the groups of that other user were cached for the user id of the cachekey.
+- imio.pm.locales 4.2.34rc13
+    - Replaced msgid `annex_not_kept_because_only_pdf_annex_type_warning` by
+      `annex_not_kept_because_format_not_accepted_warning` and added msgid
+      ` [${formats} required]` in `PloneMeeting` domain, annex types `only_pdf`
+      is replaced by `accepted_formats`.
+    - Added msgids `template_annex_type`, `template_annex_type_descr`, `template_annex_data_expr`
+      and `template_annex_data_expr_descr` in `collective.documentgenerator` domain
+      for the new `ConfigurablePODTemplate` fields of `Products.PloneMeeting`.
+    - Added msgid `after_decision` in `PloneMeeting` domain, used to prefix item decision
+      annex types in the items dashboard `Annex types` faceted filter.
+    - Completed `css_transforms_descr` French translation, replaced content is not
+      found when searching and items and meetings are reindexed when replaced CSS
+      classes change.
+      See #DLIBBDC-4243.
 - requests 2.27.1
 - urllib3 1.26.20
 
