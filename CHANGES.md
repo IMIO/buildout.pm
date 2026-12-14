@@ -1,5 +1,41 @@
 # Changelog
 
+## 4.2.36rc7 (2026-12-14)
+
+- Products.PloneMeeting 4.2.29rc22
+    - When using `ToolPloneMeeting.advisersConfig.show_advice_on_final_wf_transition`,
+      the advice is never hidden again when going from or to the `advice_given` state:
+      with the default advice WF (`advice_given` is the only final state), the advice is
+      only hidden when it is created, and with a custom advice WF, an advice shown when
+      it reached its final WF state is not hidden again when it is set to `advice_given`
+      because the item is in a state where the advice can not be given anymore.
+    - Keep the `scan_id` of an annex in an esign session when its file is changed,
+      it is used to get back the signed file, see `events.onAnnexFileChanged`.
+      Added `esign.utils.get_annex_esign_session`.
+    - Added option `Include item reference?` to `@@download-elements-annexes-batch-action`
+      when downloading annexes of items (items dashboards and meeting view), the item
+      reference is added to the folder name or filename prefix of the annexes in the Zip file.
+      Requires `imio.pm.locales` 4.2.34rc14+.
+    - Fixed `PMSignersAdapter.get_signers` that sorted the signers on the signature number
+      as a string, so signature number `10` was before `2`, it is now sorted as a number.
+- collective.contact.core 1.44.0
+    - Added `use_type_term_to_search_contact` option to add a one-word translated type term
+      (organization, person, role, post, list) in contacts SearchableText, to filter by type
+      when searching.
+    - Added edit icon on all contact basefields views (1.43.3).
+- collective.eeafaceted.dashboard 0.23.3
+    - Skipped the count of countable tabs hidden from the navigation, which raised a JS error.
+- collective.eeafaceted.z3ctable 2.31
+    - Fixed `DateColumn` displaying `EMPTY_DATE` (01/01/1950) when the brain comes from solr.
+    - Require `collective.excelexport<2.0` (2.30).
+    - Corrected GitHub Actions (2.30).
+- imio.pm.locales 4.2.34rc14
+    - Added msgids `title_include_item_reference` and `descr_include_item_reference`
+      in `PloneMeeting` domain, used by the download annexes as Zip batch action.
+- imio.pyutils 1.3.0
+    - Use a PEP 420 native namespace on Python 3 (setuptools 81 / Plone 6.2): the Python 3 build
+      no longer ships `imio/__init__.py`. Python 2.7 keeps the `pkg_resources`-style namespace.
+
 ## 4.2.36rc7 (2026-12-10)
 
 - Override Plone 4.3.20 pins of `requests` (2.18.4), `urllib3` (1.22), `idna` (2.6)
