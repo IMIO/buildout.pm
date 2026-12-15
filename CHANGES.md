@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.2.36rc7 (2026-12-15)
+
+- Products.PloneMeeting 4.2.29rc23
+    - In the `@@store-items-template-as-annex-batch-action` (meeting view), the signers
+      and eSign fields are computed for the selected POD template, they were always computed
+      for the first POD template.  When another POD template is selected, the overlay is closed
+      and opened again for the selected POD template, see `plonemeetingpopups.js`.
+      `batchactions.compute_signers` passes the POD template to `ISignable.get_signers`.
+      The form no more fails with an `AttributeError` when displayed without selected items.
+- collective.eeafaceted.batchactions 1.17.1
+    - `Cancel` redirects to the `referer` of the form (the page the batch action was triggered from)
+      like `Apply`, and to `HTTP_REFERER` if not available.  When the form was not opened in an overlay,
+      `Cancel` displayed the form again without selected elements.  `Apply` and `Cancel` only redirect
+      to an URL of the portal, to the context otherwise, see `BaseBatchActionForm._redirect_url`.
+    - The `referer` parameter is encoded with `encodeURIComponent` in `batch_actions.js`,
+      a page URL containing `@@` (or `!`) was changed to `&&` (or `#`).
+- imio.pm.locales 4.2.34rc15
+    - Adapted `after_scan_change_annex_type_to_title` and `after_scan_change_annex_type_to_descr`
+      (fr/en) to be generic, the annex type is changed when the signed version is received,
+      from the scan document process or from an `imio.esign` session.
+
 ## 4.2.36rc7 (2026-12-14)
 
 - Products.PloneMeeting 4.2.29rc22
