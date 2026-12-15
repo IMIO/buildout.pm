@@ -2,6 +2,13 @@
 
 ## 4.2.36rc7 (2026-12-15)
 
+- Products.PloneHotfix20261215 1.0
+    - Plone hotfix 2026-12-15: missing permission checks in `plone_utils`
+      (`deleteObjectsByPaths`, `renameObjectsByPaths`), `portal_modifier`, `portal_purgepolicy`,
+      `portal_diff` and catalog queries (`allowedRolesAndUsers_range`).
+
+## 4.2.36rc7 (2026-12-15)
+
 - Products.PloneMeeting 4.2.29rc23
     - In the `@@store-items-template-as-annex-batch-action` (meeting view), the signers
       and eSign fields are computed for the selected POD template, they were always computed
