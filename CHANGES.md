@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.2.36rc7 (2026-12-17)
+
+- Products.PloneMeeting 4.2.29rc24
+    - The upgrade step to `4218.1` runs upgrade steps `4217` to `4217.5` (`4217.5` was missing)
+      and `Migrate_To_4218._configureExtraAllowedContentForCKeditor` only when the upgrade
+      starts from `4218`, a site upgraded from a lower version just ran them.
+    - Fixed test `test_pm_CssTransformsSearchableText` when `itemcreated` item
+      validation level is disabled in `meetingConfig2` (`Products.MeetingLiege`),
+      restricted power observers access the item in the item WF initial state.
+
 ## 4.2.35.7 (2026-12-16)
 
 - Override Plone 4.3.20 pins of `requests` (2.18.4), `urllib3` (1.22), `idna` (2.6)
