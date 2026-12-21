@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.2.36rc7 (2026-12-21)
+
+- imio.migrator 1.40.1
+    - Added parameter `update_metadata=False` to `Migrator.reindexIndexesFor`,
+      passed to `portal_catalog.reindexObject`.
+
 ## 4.2.36rc7 (2026-12-17)
 
 - Products.PloneMeeting 4.2.29rc24
