@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.2.35.7 (2026-12-22)
+
+- Products.PloneMeeting 4.2.28.26
+    - Fixed test `test_pm_CssTransformsSearchableText` when `itemcreated` item
+      validation level is disabled in `meetingConfig2` (`Products.MeetingLiege`),
+      restricted power observers access the item in the item WF initial state.
+    - Keep fields `MeetingItem.meetingManagersNotes`, `MeetingItem.meetingManagersNotesSuite`,
+      `MeetingItem.meetingManagersNotesEnd`, `MeetingItem.pollTypeObservations` and
+      `MeetingItem.itemInitiator` when an item is created from an item template
+      (added to `config.EXTRA_COPIED_FIELDS_FROM_ITEM_TEMPLATE`).
+    - Added item mail notification `itemValidated` to warn `MeetingManagers` when an
+      item has been validated.  It is not sent when an item is sent back to `validated`
+      (removed from a meeting for example) or automatically validated (recurring items
+      and duplicated items).
+      Mail notification `lateItem` is now managed together with `itemValidated`
+      in `MeetingItem._sendItemValidatedMailIfRelevant` (was in
+      `MeetingItemWorkflowActions.doValidate`), when both are enabled, only `lateItem`
+      is sent for a late item.
+- imio.pm.locales 4.2.33.8
+    - Added msgids `event_item_validated`, `itemValidated_mail_subject` and
+      `itemValidated_mail_body` in `PloneMeeting` domain.
+
 ## 4.2.35.7 (2026-12-16)
 
 - Override Plone 4.3.20 pins of `requests` (2.18.4), `urllib3` (1.22), `idna` (2.6)
