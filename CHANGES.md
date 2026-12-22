@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.2.36rc7 (2026-12-22)
+
+- Products.PloneMeeting 4.2.29rc25
+    - Keep fields `MeetingItem.meetingManagersNotes`, `MeetingItem.meetingManagersNotesSuite`,
+      `MeetingItem.meetingManagersNotesEnd`, `MeetingItem.pollTypeObservations` and
+      `MeetingItem.itemInitiator` when an item is created from an item template
+      (added to `config.EXTRA_COPIED_FIELDS_FROM_ITEM_TEMPLATE`).
+    - Added item mail notification `itemValidated` to warn `MeetingManagers` when an
+      item has been validated.  It is not sent when an item is sent back to `validated`
+      (removed from a meeting for example) or automatically validated (recurring items
+      and duplicated items).
+      Mail notification `lateItem` is now managed together with `itemValidated`
+      in `MeetingItem._sendItemValidatedMailIfRelevant` (was in
+      `MeetingItemWorkflowActions.doValidate`), when both are enabled, only `lateItem`
+      is sent for a late item.
+- imio.pm.locales 4.2.34rc16
+    - Added msgids `event_item_validated`, `itemValidated_mail_subject` and
+      `itemValidated_mail_body` in `PloneMeeting` domain.
+
 ## 4.2.36rc7 (2026-12-21)
 
 - imio.migrator 1.40.1
