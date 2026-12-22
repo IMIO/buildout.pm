@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.2.provbw3 (2026-12-22)
+
+- Includes the changes of 4.2.35.7 (see below), those that were not in the previous
+  4.2.provbw3 are: `Products.MeetingCommunes` 4.2.17, `Products.MeetingCharleroi` 4.2.7,
+  `Products.MeetingCPASLalouviere` 4.2.2, `Products.MeetingLalouviere` 4.2.18,
+  `Products.MeetingLiege` 4.2.18, `Products.MeetingMons` 4.2.3, `Products.MeetingNamur` 4.2.4,
+  `Products.MeetingSeraing` 4.2.15, `collective.eeafaceted.batchactions` 1.17.1,
+  `collective.zamqp` 0.16.2, `imio.dataexchange.core` 0.7.0, `requests` 2.27.1,
+  `urllib3` 1.26.20, `idna` 2.8 and `certifi` 2021.10.8.
+  `psutil` is now `3.1.1` (was `3.2.1`).
+- Products.PloneMeeting 4.2.21rc13
+    - Added option `Include item reference?` to `@@download-elements-annexes-batch-action`
+      when downloading annexes of items (items dashboards and meeting view), the item
+      reference is added to the folder name or filename prefix of the annexes in the Zip file.
+    - Fixed test `test_pm_CssTransformsSearchableText` when `itemcreated` item
+      validation level is disabled in `meetingConfig2` (`Products.MeetingLiege`),
+      restricted power observers access the item in the item WF initial state.
+    - Keep fields `MeetingItem.meetingManagersNotes`, `MeetingItem.meetingManagersNotesSuite`,
+      `MeetingItem.meetingManagersNotesEnd`, `MeetingItem.pollTypeObservations` and
+      `MeetingItem.itemInitiator` when an item is created from an item template
+      (added to `config.EXTRA_COPIED_FIELDS_FROM_ITEM_TEMPLATE`).
+- imio.pm.locales 4.2.31rc10
+    - Added msgids `title_include_item_reference` and `descr_include_item_reference`
+      in `PloneMeeting` domain, used by the download annexes as Zip batch action.
+
 ## 4.2.35.7 (2026-12-16)
 
 - Override Plone 4.3.20 pins of `requests` (2.18.4), `urllib3` (1.22), `idna` (2.6)
